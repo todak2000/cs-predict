@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS Predict - Concrete Compressive Strength Model</title>
+<meta name="description" content="Interactive predictor for concrete compressive strength based on Dr. Okorie's explicit neural network model.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <div class="logo">
+      <div class="logo-icon">CS</div>
+      <span>CS Predict</span>
+    </div>
+  </div>
+  <div class="header-right">
+    <nav>
+      <button class="tab-btn active" data-tab="predictor">Predictor</button>
+      <button class="tab-btn" data-tab="equation">Equation</button>
+      <button class="tab-btn" data-tab="validation">Validation</button>
+    </nav>
+    <button class="theme-toggle" id="theme-toggle" title="Toggle theme" aria-label="Toggle theme"></button>
+  </div>
+</header>
+
+<!-- ===================== TAB 1: PREDICTOR ===================== -->
+<div id="tab-predictor" class="tab-content active">
+  <div class="container">
+    <div class="grid-2col">
+
+      <!-- Left: Inputs -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Concrete Mix Parameters</div>
+            <div class="card-subtitle">Adjust values to predict compressive strength</div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <div class="input-label">
+            <span>Cement (C)</span>
+            <span class="value-tag" id="C-tag">540.0 kg/m³</span>
+          </div>
+          <div class="input-row">
+            <input type="range" id="C" min="102" max="540" step="1" value="540">
+            <input type="number" id="C-val" value="540" step="1" min="102" max="540">
+            <span class="input-unit">kg/m³</span>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <div class="input-label">
+            <span>Blast Furnace Slag (BFS)</span>
+            <span class="value-tag" id="BFS-tag">0.0 kg/m³</span>
+          </div>
+          <div class="input-row">
+            <input type="range" id="BFS" min="0" max="359.4" step="0.5" value="0">
+            <input type="number" id="BFS-val" value="0" step="0.5" min="0" max="359.4">
+            <span class="input-unit">kg/m³</span>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <div class="input-label">
+            <span>Fly Ash</span>
+            <span class="value-tag" id="FlyAsh-tag">0.0 kg/m³</span>
+          </div>
+          <div class="input-row">
+            <input type="range" id="FlyAsh" min="0" max="200" step="0.5" value="0">
+            <input type="number" id="FlyAsh-val" value="0" step="0.5" min="0" max="200">
+            <span class="input-unit">kg/m³</span>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <div class="input-label">
+            <span>Water (W)</span>
+            <span class="value-tag" id="W-tag">162.0 kg/m³</span>
+          </div>
+          <div class="input-row">
+            <input type="range" id="W" min="121.75" max="247" step="0.25" value="162">
+            <input type="number" id="W-val" value="162" step="0.25" min="121.75" max="247">
+            <span class="input-unit">kg/m³</span>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <div class="input-label">
+            <span>Superplasticizer (SP)</span>
+            <span class="value-tag" id="SP-tag">2.50 kg/m³</span>
+          </div>
+          <div class="input-row">
+            <input type="range" id="SP" min="0" max="32.2" step="0.1" value="2.5">
+            <input type="number" id="SP-val" value="2.5" step="0.1" min="0" max="32.2">
+            <span class="input-unit">kg/m³</span>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <div class="input-label">
+            <span>Coarse Aggregate (CA)</span>
+            <span class="value-tag" id="CA-tag">1040.0 kg/m³</span>
+          </div>
+          <div class="input-row">
+            <input type="range" id="CA" min="801" max="1145" step="1" value="1040">
+            <input type="number" id="CA-val" value="1040" step="1" min="801" max="1145">
+            <span class="input-unit">kg/m³</span>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <div class="input-label">
+            <span>Fine Aggregate (FA)</span>
+            <span class="value-tag" id="FA-tag">676.0 kg/m³</span>
+          </div>
+          <div class="input-row">
+            <input type="range" id="FA" min="594" max="992.6" step="0.5" value="676">
+            <input type="number" id="FA-val" value="676" step="0.5" min="594" max="992.6">
+            <span class="input-unit">kg/m³</span>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <div class="input-label">
+            <span>Age (A)</span>
+            <span class="value-tag" id="A-tag">28 days</span>
+          </div>
+          <div class="input-row">
+            <input type="range" id="A" min="1" max="365" step="1" value="28">
+            <input type="number" id="A-val" value="28" step="1" min="1" max="365">
+            <span class="input-unit">days</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Result + Sensitivity -->
+      <div>
+        <div class="card result-card">
+          <div class="card-title">Compressive Strength</div>
+          <div class="cs-value loading" id="cs-result">—</div>
+          <div class="cs-unit-label">MPa</div>
+          <div id="cs-warning"></div>
+          <div id="param-summary" class="param-summary"></div>
+        </div>
+
+        <div class="card" style="margin-top: 1.5rem;">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Sensitivity Study</div>
+              <div class="card-subtitle">Effect of ±12% parameter variation on CS</div>
+            </div>
+          </div>
+          <div class="chart-container" id="chart-wrapper">
+            <canvas id="sensitivity-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===================== TAB 2: EQUATION ===================== -->
+<div id="tab-equation" class="tab-content">
+  <div class="container">
+    <div class="card equation-section">
+
+      <h2>Model Architecture</h2>
+      <p>
+        This is an explicit neural network model for predicting concrete compressive strength (CS) in MPa.
+        The model uses <strong>8 input features</strong> representing concrete mix design parameters,
+        passes them through <strong>12 hidden neurons</strong> with tanh activation, and produces
+        a single CS output. All weights and biases are fully explicit, requiring no software dependencies.
+      </p>
+
+      <div class="model-info">
+        <div class="info-chip"><div class="num">8</div><div class="desc">Input features</div></div>
+        <div class="info-chip"><div class="num">12</div><div class="desc">Hidden neurons</div></div>
+        <div class="info-chip"><div class="num">1</div><div class="desc">Output (CS)</div></div>
+        <div class="info-chip"><div class="num">tanh</div><div class="desc">Activation</div></div>
+        <div class="info-chip"><div class="num">MPa</div><div class="desc">Output unit</div></div>
+      </div>
+
+      <div class="network-viz">
+        <div class="viz-layer">
+          <div class="viz-node input">C</div>
+          <div class="viz-node input">BFS</div>
+          <div class="viz-node input">FA*</div>
+          <div class="viz-node input">W</div>
+          <div class="viz-node input">SP</div>
+          <div class="viz-node input">CA</div>
+          <div class="viz-node input">FA</div>
+          <div class="viz-node input">Age</div>
+          <div class="viz-label">Input Layer (8)</div>
+        </div>
+        <div class="viz-arrow">&#8594;</div>
+        <div class="viz-layer">
+          <div class="viz-node hidden">A&#8321;</div>
+          <div class="viz-node hidden">A&#8322;</div>
+          <div class="viz-node hidden">A&#8323;</div>
+          <div class="viz-node hidden">A&#8324;</div>
+          <div class="viz-node hidden">A&#8325;</div>
+          <div class="viz-node hidden">A&#8326;</div>
+          <div class="viz-node hidden">A&#8327;</div>
+          <div class="viz-node hidden">A&#8328;</div>
+          <div class="viz-node hidden">A&#8329;</div>
+          <div class="viz-node hidden">A&#8321;&#8320;</div>
+          <div class="viz-node hidden">A&#8321;&#8321;</div>
+          <div class="viz-node hidden">A&#8321;&#8322;</div>
+          <div class="viz-label">Hidden (12 tanh)</div>
+        </div>
+        <div class="viz-arrow">&#8594;</div>
+        <div class="viz-layer">
+          <div class="viz-node output">CS</div>
+          <div class="viz-label">Output (MPa)</div>
+        </div>
+      </div>
+
+      <h3>1. Input Normalization</h3>
+      <p>Each input is scaled to the range [−1, +1] using the training data bounds:</p>
+
+      <div class="equation-block"><span class="eq" data-display="true">C_n = 2\left(\frac{C - 102}{438}\right) - 1</span></div>
+      <div class="equation-block"><span class="eq" data-display="true">BFS_n = 2\left(\frac{BFS}{359.4}\right) - 1</span></div>
+      <div class="equation-block"><span class="eq" data-display="true">FlyAsh_n = 2\left(\frac{FlyAsh}{200}\right) - 1</span></div>
+      <div class="equation-block"><span class="eq" data-display="true">W_n = 2\left(\frac{W - 121.75}{125.25}\right) - 1</span></div>
+      <div class="equation-block"><span class="eq" data-display="true">SP_n = 2\left(\frac{SP}{32.2}\right) - 1</span></div>
+      <div class="equation-block"><span class="eq" data-display="true">CA_n = 2\left(\frac{CA - 801}{344}\right) - 1</span></div>
+      <div class="equation-block"><span class="eq" data-display="true">FA_n = 2\left(\frac{FA - 594}{398.6}\right) - 1</span></div>
+      <div class="equation-block"><span class="eq" data-display="true">A_n = 2\left(\frac{A - 1}{364}\right) - 1</span></div>
+
+      <h3>2. Hidden Layer (A<sub>1</sub> to A<sub>12</sub>)</h3>
+      <p>Each of the 12 neurons computes a scaled tanh of the weighted input sum:</p>
+
+      <div class="equation-block"><span class="eq" data-display="true">A_1 = -2.87844\,\tanh(0.2784C_n + 0.4BFS_n + 0.2464FA_n^* - 0.098W_n - 0.0176SP_n + 0.091CA_n + 0.1493FA_n - 4.0716A_n - 4.57358)</span></div>
+      <div class="equation-block"><span class="eq" data-display="true">A_2 = -0.38439\,\tanh(3.596C_n + 0.535BFS_n - 0.4752FA_n^* + 0.3125W_n - 0.75269SP_n + 1.338897CA_n + 2.785776FA_n + 0.2266A_n - 0.00176)</span></div>
+      <div class="equation-block"><span class="eq" data-display="true">A_3 = -0.74027\,\tanh(0.9886C_n + 1.218BFS_n + 0.955FA_n^* - 1.53688W_n + 0.76SP_n - 2.74CA_n - 2.314FA_n - 0.2238A_n + 0.1778)</span></div>
+      <div class="equation-block"><span class="eq" data-display="true">A_4 = -1.05408\,\tanh(-0.305C_n + 0.9433BFS_n - 0.24FA_n^* + 0.8451W_n + 0.51593SP_n + 1.7143CA_n - 1.01774FA_n - 0.36693A_n - 1.4808)</span></div>
+      <div class="equation-block"><span class="eq" data-display="true">A_5 = -1.09274\,\tanh(-0.9104C_n + 0.608BFS_n - 0.3261FA_n^* - 1.55693W_n - 0.89955SP_n - 1.21649CA_n - 1.22457FA_n + 0.0141A_n - 0.58388)</span></div>
+      <div class="equation-block"><span class="eq" data-display="true">A_6 = 2.0287\,\tanh(0.484778C_n - 0.18158BFS_n + 0.006885FA_n^* - 0.08075W_n + 0.9359SP_n - 0.355CA_n - 0.35966FA_n + 0.42374A_n + 0.8473)</span></div>
+      <div class="equation-block"><span class="eq" data-display="true">A_7 = 0.7444\,\tanh(1.45545C_n + 1.72699BFS_n + 1.62FA_n^* - 0.99151W_n - 0.09285SP_n - 1.78617CA_n - 1.1355FA_n - 0.71739A_n + 0.1773)</span></div>
+      <div class="equation-block"><span class="eq" data-display="true">A_8 = -0.26549\,\tanh(-1.2279C_n - 0.76795BFS_n - 0.51679FA_n^* + 2.8097W_n + 1.38218SP_n + 0.39377CA_n - 2.36836FA_n - 0.0325A_n + 0.16)</span></div>
+      <div class="equation-block"><span class="eq" data-display="true">A_9 = 2.442\,\tanh(-0.2876C_n + 0.684BFS_n + 0.02346FA_n^* + 0.461889W_n - 0.04536SP_n + 0.8462CA_n - 0.43978FA_n - 0.28315A_n - 1.52)</span></div>
+      <div class="equation-block"><span class="eq" data-display="true">A_{10} = 0.867495\,\tanh(-0.3952C_n + 0.7878BFS_n - 0.7304FA_n^* + 0.063989W_n - 0.239SP_n + 0.457157CA_n + 0.61FA_n - 0.72893A_n - 0.30646)</span></div>
+      <div class="equation-block"><span class="eq" data-display="true">A_{11} = -0.35348\,\tanh(-1.7C_n - 0.1677BFS_n + 1.4617FA_n^* + 0.1335W_n - 3.777SP_n - 1.552CA_n + 0.09113FA_n + 0.59A_n + 1.273886)</span></div>
+      <div class="equation-block"><span class="eq" data-display="true">A_{12} = 1.392\,\tanh(-0.17369C_n + 0.7364BFS_n + 0.171976FA_n^* - 0.9439W_n - 1.68076SP_n - 0.4232CA_n - 0.5922FA_n - 0.08785A_n + 1.39)</span></div>
+
+      <p style="margin-top:0.5rem;font-size:0.78rem;">* FA&#x207F; denotes FlyAsh&#x2099; in the paper notation (third input, normalized fly ash).</p>
+
+      <h3>3. Output Layer</h3>
+      <p>The normalized compressive strength is the sum of all neuron outputs plus a bias:</p>
+      <div class="equation-block"><span class="eq" data-display="true">CS_n = (-1.61621) + \sum_{i=1}^{12} A_i</span></div>
+
+      <h3>4. Denormalization</h3>
+      <p>The normalized CS is scaled back to physical units (MPa):</p>
+      <div class="equation-block"><span class="eq" data-display="true">CS = 40.13371 \cdot CS_n + 42.465518</span></div>
+
+      <h3>Input Parameter Ranges</h3>
+      <ul>
+        <li><strong>C</strong> (Cement) — 102 to 540 kg/m³</li>
+        <li><strong>BFS</strong> (Blast Furnace Slag) — 0 to 359.4 kg/m³</li>
+        <li><strong>FlyAsh</strong> (Fly Ash) — 0 to 200 kg/m³</li>
+        <li><strong>W</strong> (Water) — 121.75 to 247 kg/m³</li>
+        <li><strong>SP</strong> (Superplasticizer) — 0 to 32.2 kg/m³</li>
+        <li><strong>CA</strong> (Coarse Aggregate) — 801 to 1145 kg/m³</li>
+        <li><strong>FA</strong> (Fine Aggregate) — 594 to 992.6 kg/m³</li>
+        <li><strong>A</strong> (Age) — 1 to 365 days</li>
+      </ul>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===================== TAB 3: VALIDATION ===================== -->
+<div id="tab-validation" class="tab-content">
+  <div class="container">
+    <div class="card validation-section">
+      <h2>Model Validation</h2>
+      <p>
+        Four test samples from the paper are verified below. The <strong>App CS</strong> column shows
+        values computed by this app in real time using the explicit equations. Click <em>Load</em> on any
+        row to explore that mix in the Predictor tab.
+      </p>
+
+      <div class="val-table-wrap">
+        <table class="val-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>C (kg/m³)</th>
+              <th>BFS (kg/m³)</th>
+              <th>FlyAsh (kg/m³)</th>
+              <th>W (kg/m³)</th>
+              <th>SP (kg/m³)</th>
+              <th>CA (kg/m³)</th>
+              <th>FA (kg/m³)</th>
+              <th>Age (days)</th>
+              <th>Exp. CS (MPa)</th>
+              <th>Paper CS (MPa)</th>
+              <th>App CS (MPa)</th>
+              <th>Err vs Paper</th>
+              <th>Err vs Exp.</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="val-tbody">
+            <tr><td colspan="14" style="text-align:center;color:var(--text-dim);padding:2rem;">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="val-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>App vs Paper &lt; 0.01% (Exp. error &lt; 3%)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--amber)"></div>App vs Paper &lt; 1% (Exp. error 3–6%)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>App vs Paper &gt; 1% (Exp. error &gt; 6%)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  CS Predict — Dr. Okorie's Explicit Neural Network Model for Concrete Compressive Strength
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
